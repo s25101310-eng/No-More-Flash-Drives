@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Basic page setup and mobile responsiveness -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>No More Lost Flash Drives — Cloud Computing Research</title>
+
+  <!-- Load Tailwind CSS for clean, responsive utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Load friendly, readable Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* Use Inter font across the whole site */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(160deg, #dbeafe 0%, #eff6ff 42%, #ffffff 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle floating cloud shapes in the Background */
+    .bg-cloud {
+      position: fixed;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 9999px;
+      filter: blur(1px);
+      z-index: 0;
+      pointer-events: none;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+    .bg-cloud::before,
+    .bg-cloud::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 9999px;
+    }
+    .bg-cloud-1 {
+      width: 220px;
+      height: 68px;
+      top: 8%;
+      left: -30px;
+      animation-duration: 20s;
+    }
+    .bg-cloud-1::before {
+      width: 90px;
+      height: 90px;
+      top: -42px;
+      left: 34px;
+    }
+    .bg-cloud-1::after {
+      width: 110px;
+      height: 110px;
+      top: -54px;
+      right: 28px;
+    }
+    .bg-cloud-2 {
+      width: 260px;
+      height: 76px;
+      bottom: 10%;
+      right: -40px;
+      animation-duration: 24s;
+      animation-delay: -5s;
+    }
+    .bg-cloud-2::before {
+      width: 100px;
+      height: 100px;
+      top: -48px;
+      left: 42px;
+    }
+    .bg-cloud-2::after {
+      width: 120px;
+      height: 120px;
+      top: -60px;
+      right: 36px;
+    }
+    .bg-cloud-3 {
+      width: 170px;
+      height: 52px;
+      top: 46%;
+      right: 8%;
+      opacity: 0.55;
+      animation-duration: 16s;
+      animation-delay: -8s;
+    }
+    .bg-cloud-3::before {
+      width: 72px;
+      height: 72px;
+      top: -34px;
+      left: 28px;
+    }
+
+    @keyframes drift {
+      from {
+        transform: translateX(0px) translateY(0px);
+      }
+      to {
+        transform: translateX(28px) translateY(-12px);
+      }
+    }
+
+    /* Looping animations for the two circular "GIF" spots */
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.12); opacity: 0.35; }
+    }
+    .animate-bob {
+      animation: floatBob 3s ease-in-out infinite;
+    }
+    .animate-wifi {
+      animation: pulseRing 2.2s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    /* Smooth modal pop-in animation */
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .modal-card {
+      animation: modalIn 0.22s ease-out forwards;
+    }
+
+    /* Offset layered card look matching the hand-drawn sketch */
+    .sketch-frame {
+      box-shadow: 10px 10px 0px rgba(59, 130, 246, 0.16), 0 18px 40px rgba(15, 23, 42, 0.08);
+    }
+  </style>
+</head>
+<body class="text-slate-800 relative flex items-center justify-center p-4 sm:p-6 md:p-10">
+
+  <!-- Soft drifting background clouds -->
+  <div class="bg-cloud bg-cloud-1" aria-hidden="true"></div>
+  <div class="bg-cloud bg-cloud-2" aria-hidden="true"></div>
+  <div class="bg-cloud bg-cloud-3" aria-hidden="true"></div>
+
+  <!-- Main Website Card (matches the framed sketch layout) -->
+  <main class="relative z-10 w-full max-w-5xl bg-white/90 backdrop-blur-md border-2 border-blue-200 rounded-3xl sketch-frame p-5 sm:p-8 md:p-10 flex flex-col gap-7 sm:gap-8">
+
+    <!-- ===================================================
+         1. TOP HEADER: "Big head" avatar (left) + TITLE & name (center-right)
+         =================================================== -->
+    <header class="flex flex-col sm:flex-row items-center gap-5 sm:gap-7">
+      <!-- Circular "Big head" Profile Spot -->
+      <div class="relative group flex-shrink-0">
+  <div
+    id="avatarCircle"
+    class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 p-1 shadow-md flex items-center justify-center overflow-hidden border-2 border-white"
+  >
+    <img
+      src="gree.jpg"
+      alt="Student profile photo"
+      class="w-full h-full rounded-full object-cover"
+    />
+  </div>
+</div>
+
+      <!-- Center-Right: TITLE and Name Bar -->
+      <div class="flex-1 text-center sm:text-left w-full">
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+          No More Lost Flash Drives:
+          <span class="text-blue-600 block sm:inline">How Everyday Online Tools Help Students Survive Group Projects</span>
+        </h1>
+
+        <!-- Name bar directly below Title -->
+        <div class="mt-3.5 inline-flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-xl px-4 py-2 text-sm sm:text-base font-medium text-blue-900 max-w-full">
+  <span class="w-2.5 h-2.5 rounded-full bg-blue-500 flex-shrink-0"></span>
+  <span>
+    威安琪 — Student Researcher
+  </span>
+</div>
+      </div>
+    </header>
+
+    <!-- ===================================================
+         2. MIDDLE SECTION: 3-Column Layout (GIF | Abstract | GIF)
+         =================================================== -->
+    <section class="grid grid-cols-1 md:grid-cols-[150px_1fr_150px] gap-6 items-center">
+
+      <!-- Left Column: Circular GIF Spot 1 (Floating Cloud & Folder) -->
+      <div class="flex flex-col items-center gap-2 order-2 md:order-1">
+  <div
+    class="w-32 h-32 rounded-full bg-gradient-to-br from-sky-100 to-blue-200 border-2 border-blue-300 shadow-inner flex items-center justify-center overflow-hidden"
+  >
+    <img
+      src="10.gif"
+      alt="Cloud Save GIF"
+      class="w-full h-full object-cover"
+    />
+  </div>
+</div>
+
+      <!-- Center Column: Framed Rounded Card for Abstract -->
+      <article class="order-1 md:order-2 bg-gradient-to-b from-blue-50/80 to-white border-2 border-blue-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-bold text-slate-900 tracking-tight">Abstract</h2>
+          <span class="text-xs font-semibold bg-blue-100 text-blue-700 px-2.5 py-1 rounded-full">Overview</span>
+        </div>
+        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+          This paper looks at how students use cloud computing—which simply means saving files and using apps over the internet instead of only on one computer—to finish group projects. While many people talk about big companies using these tools, this article focuses on ordinary students working together on a tight budget. By looking at past studies and comparing their findings side by side, this paper explores why students rely on shared online folders and documents, what problems they run into (like weak internet or privacy worries), and how they can use these tools better. The findings show that online tools save money, prevent lost homework, and make teamwork easier, as long as students stay organized and keep safety habits in mind.
+        </p>
+      </article>
+
+      <!-- Right Column: Circular GIF Spot 2 (Syncing Laptop & Wi-Fi) -->
+      <div class="flex flex-col items-center gap-2 order-3">
+  <div
+    class="w-32 h-32 rounded-full bg-gradient-to-br from-sky-100 to-blue-200 border-2 border-blue-300 shadow-inner flex items-center justify-center overflow-hidden"
+  >
+    <img
+      src="10.gif"
+      alt="Cloud Save GIF"
+      class="w-full h-full object-cover"
+    />
+  </div>
+</div>
+
+    </section>
+
+    <!-- ===================================================
+         3. BOTTOM NAVIGATION BAR: 4 Hyperlink Buttons (pdf. | ppt | video | Question)
+         =================================================== -->
+    <nav
+      aria-label="Article resources"
+      class="bg-slate-900 rounded-2xl p-2 sm:p-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 shadow-lg"
+    >
+      <button
+        type="button"
+        data-modal="pdfModal"
+        class="nav-btn bg-white/10 hover:bg-blue-500 text-white font-semibold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
+      >
+        <span>PDF</span>
+      </button>
+
+      <button
+        type="button"
+        data-modal="pptModal"
+        class="nav-btn bg-white/10 hover:bg-blue-500 text-white font-semibold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
+      >
+        <span>PPT</span>
+      </button>
+
+      <button
+        type="button"
+        data-modal="videoModal"
+        class="nav-btn bg-white/10 hover:bg-blue-500 text-white font-semibold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
+      >
+        <span>Video</span>
+      </button>
+
+      <button
+        type="button"
+        data-modal="questionModal"
+        class="nav-btn bg-white/10 hover:bg-blue-500 text-white font-semibold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
+      >
+        <span>Question</span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- ===================================================
+       MODAL 1: PDF (APA Paper Summary + Table 1 + Link Placeholder)
+       =================================================== -->
+  <div id="pdfModal" class="modal fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-card bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-blue-100">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4 mb-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">APA Paper Summary</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Full Paper &amp; Table 1 Comparison</h3>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none px-2 py-1 cursor-pointer">&times;</button>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+        Instead of running a live poll, this paper compares the findings of five published cloud computing studies side by side. Here is the clean summary table from the article:
+      </p>
+
+      <!-- Responsive Table 1 -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200 mb-6">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead class="bg-blue-50 text-slate-900 border-b border-slate-300">
+            <tr>
+              <th class="p-3 font-semibold">Theme Found in the Studies</th>
+              <th class="p-3 font-semibold">Which Studies Mentioned It</th>
+              <th class="p-3 font-semibold">What It Means for Students</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="p-3 font-medium">Easy Access Anywhere</td>
+              <td class="p-3 text-blue-700">Mell &amp; Grance (2011); Ercan (2010)</td>
+              <td class="p-3 text-slate-600">You are not stuck on one computer—finish homework from a phone, library, or home.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-medium">Lower Cost &amp; Smooth Teamwork</td>
+              <td class="p-3 text-blue-700">Sultan (2010)</td>
+              <td class="p-3 text-slate-600">Sharing files easily makes group work smoother without buying expensive software.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-medium">Usability &amp; Reliable Internet</td>
+              <td class="p-3 text-blue-700">Marston et al. (2011)</td>
+              <td class="p-3 text-slate-600">Apps only help if students have working devices, steady Wi-Fi, and trust the service.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-medium">Privacy &amp; Access Worries</td>
+              <td class="p-3 text-blue-700">Armbrust et al. (2010)</td>
+              <td class="p-3 text-slate-600">People still worry about losing access, running out of free space, or leaking private work.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Placeholder link for the student's actual PDF file -->
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+  <div class="text-sm">
+    <p class="font-semibold text-blue-900">Want to read or download the full PDF?</p>
+    <p class="text-blue-700">Click the button to view the complete APA-formatted research paper.</p>
+  </div>
+  <a
+    href="No More Lost Flash Drives.pdf"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-xl text-sm whitespace-nowrap transition"
+  >
+    Open PDF File
+  </a>
+</div>
+    </div>
+  </div>
+</div>
+
+  <!-- ===================================================
+       MODAL 2: PPT (Interactive Mini Slide Deck Viewer)
+       =================================================== -->
+  <div id="pptModal" class="modal fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+       <div class="modal-card bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border border-blue-100">
+  <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4 mb-5">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Presentation Slides</span>
+      <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Slide Deck</h3>
+    </div>
+    <button type="button" class="close-modal text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none px-2 py-1 cursor-pointer">&times;</button>
+  </div>
+
+  <!-- Slide counter + progress bar (updated for 15 slides) -->
+  <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-widest text-blue-600 mb-2">
+    <span id="slideCounter">Slide 1 of 15</span>
+  </div>
+  <div class="h-1.5 w-full bg-blue-100 rounded-full overflow-hidden mb-4">
+    <div id="slideProgress" class="h-full bg-blue-600 transition-all duration-300" style="width: 6.67%;"></div>
+  </div>
+
+  <!-- 👇 THIS replaces the <iframe> PDF Slide Viewer -->
+  <div class="w-full aspect-video rounded-2xl border border-slate-200 bg-slate-900 overflow-hidden flex items-center justify-center">
+    <img
+      id="slideImage"
+      src="slides/1.jpg"
+      alt="Presentation Slide 1"
+      class="w-full h-full object-contain"
+    />
+  </div>
+
+  <!-- Previous / Next Controls -->
+  <div class="flex items-center justify-between mt-5">
+    <button
+      type="button"
+      id="prevSlide"
+      class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-5 py-2.5 rounded-xl text-sm transition cursor-pointer"
+    >
+      &larr; Previous
+    </button>
+    <button
+      type="button"
+      id="nextSlide"
+      class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition cursor-pointer"
+    >
+      Next &rarr;
+    </button>
+  </div>
+</div>
+  <!-- ===================================================
+       MODAL 3: VIDEO (Player Placeholder + Key Talking Points)
+       =================================================== -->
+  <div id="videoModal" class="modal fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-card bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-blue-100">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4 mb-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Video Walkthrough</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Watch &amp; Talking Points</h3>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none px-2 py-1 cursor-pointer">&times;</button>
+      </div>
+
+      <!-- Video Placeholder Screen -->
+      <div class="aspect-video w-full bg-slate-900 rounded-2xl flex flex-col items-center justify-center text-center p-6 mb-5 border-2 border-slate-800">
+        <div class="w-16 h-16 rounded-full bg-blue-600 flex items-center justify-center mb-3 shadow-lg">
+          <svg viewBox="0 0 24 24" class="w-7 h-7 fill-white ml-1"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <p class="text-white font-semibold text-base">Video Placeholder</p>
+        <p class="text-slate-400 text-xs sm:text-sm mt-1 max-w-sm">
+          Swap this box with your YouTube <code class="text-sky-300">&lt;iframe&gt;</code> or an HTML5 <code class="text-sky-300">&lt;video&gt;</code> tag when your clip is ready.
+        </p>
+      </div>
+
+      <h4 class="font-bold text-slate-900 mb-2">Key Talking Points from the Article:</h4>
+      <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+        <li><strong>Plain definition:</strong> Cloud computing is just borrowing storage and apps over the internet.</li>
+        <li><strong>Big student win:</strong> No more lost USB drives—everyone can edit from home, library, or phone.</li>
+        <li><strong>Watch out for:</strong> Weak Wi-Fi, accidental deletes, and sharing links too openly.</li>
+        <li><strong>Smart habit:</strong> Save one backup copy the night before submitting and check privacy settings.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===================================================
+       MODAL 4: QUESTION (Interactive Mini Quiz + Question Box)
+       =================================================== -->
+  <div id="questionModal" class="modal fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-card bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-blue-100">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4 mb-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Interactive Q&amp;A</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Quick Quiz &amp; Ask a Question</h3>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none px-2 py-1 cursor-pointer">&times;</button>
+      </div>
+
+      <!-- Mini Quiz -->
+      <div class="space-y-4 mb-6">
+        <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4">
+          <p class="font-semibold text-sm text-slate-900 mb-2">1. In simple words, what is cloud computing?</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button type="button" data-quiz="q1" data-correct="true" class="quiz-opt flex-1 bg-white hover:bg-blue-100 border border-blue-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-left transition cursor-pointer">
+              Saving files &amp; using apps over the internet
+            </button>
+            <button type="button" data-quiz="q1" data-correct="false" class="quiz-opt flex-1 bg-white hover:bg-blue-100 border border-blue-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-left transition cursor-pointer">
+              Storing files on a heavy USB drive
+            </button>
+          </div>
+          <p id="q1-feedback" class="text-xs font-semibold mt-2 hidden"></p>
+        </div>
+
+        <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4">
+          <p class="font-semibold text-sm text-slate-900 mb-2">2. What is a smart habit before your group paper is due?</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button type="button" data-quiz="q2" data-correct="false" class="quiz-opt flex-1 bg-white hover:bg-blue-100 border border-blue-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-left transition cursor-pointer">
+              Leave the link open to everyone online
+            </button>
+            <button type="button" data-quiz="q2" data-correct="true" class="quiz-opt flex-1 bg-white hover:bg-blue-100 border border-blue-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-left transition cursor-pointer">
+              Save a backup &amp; check sharing settings
+            </button>
+          </div>
+          <p id="q2-feedback" class="text-xs font-semibold mt-2 hidden"></p>
+        </div>
+      </div>
+
+      <!-- Feedback / Question Form -->
+      <form id="questionForm" class="space-y-3 border-t border-slate-200 pt-5">
+        <label for="visitorQuestion" class="block text-sm font-bold text-slate-900">Have a question about the article?</label>
+        <textarea
+          id="visitorQuestion"
+          rows="3"
+          required
+          placeholder="Type your question or comment here..."
+          class="w-full rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none p-3 text-sm"
+        ></textarea>
+        <button
+          type="submit"
+          class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition cursor-pointer"
+        >
+          Send Question
+        </button>
+        <p id="formMessage" class="text-sm font-semibold text-emerald-700 hidden"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================
+       SIMPLE, WELL-COMMENTED JAVASCRIPT
+       =================================================== -->
+  <script>
+    // 1. Open and close modals for the 4 bottom buttons
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const modals = document.querySelectorAll('.modal');
+    const closeButtons = document.querySelectorAll('.close-modal');
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-modal');
+        const targetModal = document.getElementById(targetId);
+        if (targetModal) {
+          targetModal.classList.remove('hidden');
+        }
+      });
+    });
+
+    closeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btn.closest('.modal').classList.add('hidden');
+      });
+    });
+
+    // Close modal when clicking the dark backdrop outside the card
+    modals.forEach((modal) => {
+      modal.addEventListener('click', (event) => {
+        if (event.target === modal) {
+          modal.classList.add('hidden');
+        }
+      });
+    });
+
+    // 3. Interactive Mini Slide Deck (inside the "ppt" modal)
+    const totalSlides = 15; // Change this if you have a different number of slides
+let currentSlide = 1;
+
+const slideImage = document.getElementById('slideImage');
+const slideCounter = document.getElementById('slideCounter');
+const slideProgress = document.getElementById('slideProgress');
+
+function renderSlide() {
+  slideImage.src = `slides/${currentSlide}.jpg`;
+  slideImage.alt = `Presentation Slide ${currentSlide}`;
+  slideCounter.textContent = `Slide ${currentSlide} of ${totalSlides}`;
+  slideProgress.style.width = `${(currentSlide / totalSlides) * 100}%`;
+}
+
+document.getElementById('prevSlide').addEventListener('click', () => {
+  currentSlide = currentSlide > 1 ? currentSlide - 1 : totalSlides;
+  renderSlide();
+});
+
+document.getElementById('nextSlide').addEventListener('click', () => {
+  currentSlide = currentSlide < totalSlides ? currentSlide + 1 : 1;
+  renderSlide();
+});
+
+    // 4. Interactive Mini Quiz (inside the "Question" modal)
+    const quizOptions = document.querySelectorAll('.quiz-opt');
+    quizOptions.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const qId = opt.getAttribute('data-quiz');
+        const isCorrect = opt.getAttribute('data-correct') === 'true';
+        const feedback = document.getElementById(`${qId}-feedback`);
+        feedback.classList.remove('hidden', 'text-emerald-700', 'text-rose-600');
+
+        if (isCorrect) {
+          feedback.textContent = 'Spot on! You got it right.';
+          feedback.classList.add('text-emerald-700');
+        } else {
+          feedback.textContent = 'Not quite—try the other option!';
+          feedback.classList.add('text-rose-600');
+        }
+      });
+    });
+
+    // 5. Handle the Question form without leaving the page
+    const questionForm = document.getElementById('questionForm');
+    const visitorQuestion = document.getElementById('visitorQuestion');
+    const formMessage = document.getElementById('formMessage');
+
+    questionForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!visitorQuestion.value.trim()) return;
+      formMessage.textContent = 'Thanks for your question! (In a live site, this can connect to your email or Google Form.)';
+      formMessage.classList.remove('hidden');
+      visitorQuestion.value = '';
+    });
+  </script>
+</body>
+</html>
